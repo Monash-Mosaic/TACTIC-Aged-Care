@@ -16,6 +16,9 @@
   --color-muted: var(--muted);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-ibm-plex-serif);
+  --font-jetbrains: var(--font-jetbrains-mono);
+  --font-zalando: var(--font-zalando-sans);
 }
 
 body {
