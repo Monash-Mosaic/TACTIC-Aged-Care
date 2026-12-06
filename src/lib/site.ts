@@ -41,3 +41,25 @@ export const hero: HeroContent = {
     { label: "Get the Tool", href: "/tool" },
   ],
 };
+
+type NarrativeCardContent = {
+  id: string;
+  label: string;
+  title: string;
+  body: string;
+};
+
+type NarrativeContent = {
+  title: string;
+  cards: readonly NarrativeCardContent[];
+};
+
+export const narrative: NarrativeContent = {
+  title: "The TACTiC Narrative",
+  cards: Array.from({ length: 6 }, (_, index) => ({
+    id: `research-note-${index + 1}`,
+    label: "Research note · 024",
+    title: "Evidence before ornament.",
+    body: "This container establishes a calm, archival reading surface with strict geometry, a restrained hairline, and a barely perceptible shadow.",
+  })),
+};

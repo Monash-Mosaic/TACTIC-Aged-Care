@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { NarrativeSection } from "@/components/sections/narrative-section";
 import { PageIntro } from "@/components/sections/page-intro";
 
 export const metadata: Metadata = {
@@ -7,5 +8,10 @@ export const metadata: Metadata = {
 };
 
 export default function NarrativePage() {
-  return <PageIntro title="TACTIC Narrative" />;
+  return (
+    <>
+      <PageIntro title="TACTIC Narrative" />
+      <NarrativeSection />
+    </>
+  );
 }
