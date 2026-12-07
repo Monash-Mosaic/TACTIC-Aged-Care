@@ -6,6 +6,17 @@
   --header: #1a1a1a;
   --ink: #1a1a1a;
   --muted: #737373;
+
+  /* Design tokens from the Figma file (TACTiC - Design File) */
+  --text-primary: #212324;
+  --text-secondary: #4d5054;
+  --border-hairline: #eaeae7;
+  --button-bg: #ffffff;
+  --button-border: #141414;
+  --button-hover-bg: #141414;
+  --button-text: #ffffff;
+  --surface-card-translucent: rgba(255, 255, 255, 0.8);
+  --black-100: #5c5f65;
 }
 
 @theme inline {
@@ -16,6 +27,18 @@
   --color-muted: var(--muted);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-ibm-plex-serif);
+  --font-meta: var(--font-jetbrains-mono);
+  --font-body: var(--font-zalando-sans);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-hairline: var(--border-hairline);
+  --color-button-bg: var(--button-bg);
+  --color-button-border: var(--button-border);
+  --color-button-hover-bg: var(--button-hover-bg);
+  --color-button-text: var(--button-text);
+  --color-surface-card: var(--surface-card-translucent);
+  --color-black-100: var(--black-100);
 }
 
 body {

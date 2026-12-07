@@ -14,6 +14,7 @@
       "!**/.wrangler",
       "!**/coverage",
       "!**/public",
+      "!**/src/lib/custom-effects",
       "!**/.github",
       "!**/next-env.d.ts",
       "!**/package-lock.json"

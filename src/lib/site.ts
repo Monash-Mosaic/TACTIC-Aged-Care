@@ -17,6 +17,44 @@ export const toolLink: NavItem = {
   href: "/tool",
 };
 
+type AboutContent = {
+  eyebrow: string;
+  name: string;
+  bio: string;
+  portraitAlt: string;
+  /** Placeholder links until the real destinations are provided. */
+  messageHref: string;
+  linkedinHref: string;
+  funding: {
+    heading: string;
+    eyebrow: string;
+    organisation: string;
+    logoAlt: string;
+    contactHref: string;
+  };
+};
+
+export const about: AboutContent = {
+  eyebrow: "Author Profile",
+  name: "Author Name",
+  bio: "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966, when designers at Letraset and James Mosley, the librarian at St Bride Printing Library in London, took a 1914 Cicero translation and scrambled it to make dummy text for Letraset's Body Type sheets. It has survived not only many decades, but also the leap into electronic typesettin",
+  portraitAlt: "Portrait of the author",
+  messageHref: "#",
+  linkedinHref: "#",
+  funding: {
+    heading: "Funding & Governance Credit",
+    eyebrow: "Funded and supported by",
+    organisation: "Multicultural Communities Council of SA (MCCSA).",
+    logoAlt: "MCCSA logo",
+    contactHref: "#",
+  },
+};
+
+export const footerNav: NavItem[] = [
+  { label: "Home", href: "/" },
+  { label: "About Us", href: "/about" },
+];
+
 type HeroAction = {
   label: string;
   href: string;
