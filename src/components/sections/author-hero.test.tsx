@@ -3,10 +3,6 @@ import { render, screen } from "@testing-library/react";
 import { AuthorHero } from "@/components/sections/author-hero";
 import { about } from "@/lib/site";
 
-jest.mock("@/components/sections/author-portrait", () => ({
-  AuthorPortrait: ({ src, alt }: { src: string; alt: string }) => <img src={src} alt={alt} />,
-}));
-
 describe("AuthorHero", () => {
   it("renders the eyebrow, name, and bio", () => {
     render(<AuthorHero />);
@@ -34,7 +30,7 @@ describe("AuthorHero", () => {
 
     expect(screen.getByRole("img", { name: about.portraitAlt })).toHaveAttribute(
       "src",
-      "/images/about/author-portrait.png"
+      "/images/dithered/author-portrait.png"
     );
   });
 });

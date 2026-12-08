@@ -44,7 +44,7 @@ export function AuthorHero() {
       </div>
 
       <div className="flex min-w-px flex-1 flex-col items-center justify-center">
-        <AuthorPortrait src={`${ASSETS}/author-portrait.png`} alt={about.portraitAlt} />
+        <AuthorPortrait src="/images/dithered/author-portrait.png" alt={about.portraitAlt} />
         <Image
           src={`${ASSETS}/line-hero.svg`}
           alt=""

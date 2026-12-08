@@ -3,10 +3,6 @@ import { render, screen } from "@testing-library/react";
 import AboutPage, { metadata } from "@/app/about/page";
 import { about } from "@/lib/site";
 
-jest.mock("@/components/sections/author-portrait", () => ({
-  AuthorPortrait: () => <div data-testid="author-portrait" />,
-}));
-
 describe("AboutPage", () => {
   it("sets the page title", () => {
     expect(metadata.title).toBe("About Us");
