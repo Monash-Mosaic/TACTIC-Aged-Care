@@ -8,13 +8,18 @@ describe("AboutPage", () => {
     expect(metadata.title).toBe("About Us");
   });
 
-  it("composes the hero, funding credit, and footer", () => {
+  it("composes the hero and funding credit", () => {
     render(<AboutPage />);
 
     expect(screen.getByRole("heading", { level: 1, name: about.name })).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { level: 2, name: about.funding.heading })
     ).toBeInTheDocument();
-    expect(screen.getByRole("navigation", { name: "Footer" })).toBeInTheDocument();
+  });
+
+  it("leaves the footer to the root layout", () => {
+    render(<AboutPage />);
+
+    expect(screen.queryByRole("navigation", { name: "Footer" })).not.toBeInTheDocument();
   });
 });

@@ -7,7 +7,7 @@ const ASSETS = "/images/about";
 
 export function SiteFooter() {
   return (
-    <footer className="flex w-full flex-col gap-8 pb-12">
+    <footer className="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-6 pt-16 pb-12 lg:px-[124px]">
       <Image
         src={`${ASSETS}/line-footer.svg`}
         alt=""
