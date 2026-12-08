@@ -1,5 +1,6 @@
 import Image from "next/image";
 
+import { AuthorPortrait } from "@/components/sections/author-portrait";
 import { Button } from "@/components/ui/button";
 import { hero } from "@/lib/site";
 
@@ -37,14 +38,14 @@ export function HeroSection() {
 function HeroMedia() {
   if (hero.imageSrc) {
     return (
-      <div className="relative ml-auto aspect-[5/6] w-full max-w-[520px]">
+      <div className="flex w-full flex-col items-center">
+        <AuthorPortrait src={hero.imageSrc} alt={hero.imageAlt} />
         <Image
-          src={hero.imageSrc}
-          alt={hero.imageAlt}
-          fill
-          priority
-          className="object-contain object-bottom"
-          sizes="(min-width: 1024px) 520px, 100vw"
+          src="/images/about/line-hero.svg"
+          alt=""
+          width={611}
+          height={2}
+          className="h-[2px] w-full"
         />
       </div>
     );

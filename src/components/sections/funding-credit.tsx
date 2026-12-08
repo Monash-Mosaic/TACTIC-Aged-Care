@@ -14,7 +14,7 @@ export function FundingCredit() {
         {funding.heading}
       </h2>
 
-      <div className="flex min-w-px flex-1 flex-col gap-6 bg-surface-card p-12 shadow-[0_0_24px_rgba(0,0,0,0.05)]">
+      <div className="flex min-w-px flex-1 flex-col gap-6">
         <Image
           src={`${ASSETS}/mccsa-logo.png`}
           alt={funding.logoAlt}
