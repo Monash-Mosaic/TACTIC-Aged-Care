@@ -7,6 +7,7 @@ on:
         description: Push npm audit fixes to the current branch if high-severity vulnerabilities are found
         type: boolean
         default: true
+
   workflow_call:
     inputs:
       apply_fixes:
@@ -21,6 +22,7 @@ permissions:
 jobs:
   dependency-security:
     runs-on: ubuntu-latest
+
     permissions:
       contents: write
 
@@ -54,6 +56,8 @@ jobs:
 
       - name: Push security fixes to the current branch
         if: ${{ inputs.apply_fixes == true && steps.audit.outcome == 'failure' && steps.fix.outcome == 'success' }}
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
         run: |
           if git diff --quiet -- package-lock.json; then
             echo "No lockfile changes; remaining issues need a manual upgrade."
@@ -61,13 +65,13 @@ jobs:
           fi
 
           if git log -1 --format='%s' | grep -qx 'chore(deps): apply npm security fixes'; then
-            echo "HEAD is already an automated security fix; skipping another commit."
+            echo "HEAD is already an automated security fix."
             exit 0
           fi
 
-          BRANCH="${{ github.head_ref || github.ref_name }}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
           git add package-lock.json
           git commit -m "chore(deps): apply npm security fixes"
           git push origin "HEAD:$BRANCH"
@@ -76,5 +80,5 @@ jobs:
         if: ${{ steps.audit.outcome == 'failure' }}
         run: |
           echo "High-severity vulnerabilities are present on this revision."
-          echo "If a lockfile fix was pushed, wait for the new CI run on that commit."
+          echo "If a lockfile fix was pushed, wait for the new CI run."
           exit 1
