@@ -4,12 +4,7 @@ import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import process from "node:process";
 
-const PUBLIC_ENV_KEYS = [
-  "NEXT_PUBLIC_GA_ID",
-  "NEXT_PUBLIC_SITE_URL",
-  "NEXT_PUBLIC_CF_BEACON_TOKEN",
-  "NEXT_PUBLIC_GIT_TAG",
-];
+const PUBLIC_ENV_KEYS = ["NEXT_PUBLIC_GA_ID", "NEXT_PUBLIC_SITE_URL", "NEXT_PUBLIC_GIT_TAG"];
 
 const outPath = resolve(process.cwd(), ".env.production.local");
 

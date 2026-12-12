@@ -1,10 +1,15 @@
-name: Deploy to Cloudflare (PR Preview)
+name: Deploy to Netlify (PR Preview & Main)
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, closed]
+    types: [opened, synchronize, reopened]
+
   push:
     branches: [main]
+
+concurrency:
+  group: netlify-preview-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -15,19 +20,20 @@ permissions:
 
 jobs:
   security_gates:
-    if: ${{ github.event_name != 'pull_request' || github.event.action != 'closed' }}
     runs-on: ubuntu-latest
+
     permissions:
-        checks: write
-        pull-requests: write
-        contents: write
-        issues: write
+      contents: read
+      checks: write
+      pull-requests: write
+      issues: write
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
         with:
           lfs: true
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v6
@@ -55,7 +61,14 @@ jobs:
           output: report-markdown
 
       - name: Post coverage comment
-        if: ${{ !cancelled() && github.event_name == 'pull_request' && steps.coverage.outputs.report != '' }}
+        if: >-
+          ${{
+            !cancelled() &&
+            github.event_name == 'pull_request' &&
+            github.event.pull_request.head.repo.full_name == github.repository &&
+            github.actor != 'dependabot[bot]' &&
+            steps.coverage.outputs.report != ''
+          }}
         uses: marocchino/sticky-pull-request-comment@v3
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -64,36 +77,52 @@ jobs:
 
   dependency_audit:
     name: Dependency audit
-    if: ${{ github.event_name != 'pull_request' || github.event.action != 'closed' }}
+
     uses: ./.github/workflows/dependency-security.yml
+
     with:
-      apply_fixes: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+      apply_fixes: >-
+        ${{
+          github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          github.actor != 'dependabot[bot]'
+        }}
+
     permissions:
       contents: write
+
     secrets: inherit
 
   deploy_preview:
-    if: ${{ github.event_name != 'pull_request' || github.event.action != 'closed' }}
+    name: Deploy to Netlify
+
+    if: >-
+      ${{
+        github.event_name == 'push' ||
+        (
+          github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          github.actor != 'dependabot[bot]'
+        )
+      }}
+
     runs-on: ubuntu-latest
-    needs: [security_gates, dependency_audit]
-    environment: preview
+
+    needs:
+      - security_gates
+      - dependency_audit
+
+    environment:
+      name: ${{ github.event_name == 'pull_request' && 'Netlify-Preview-Staging' || 'Netlify-Main' }}
+      url: ${{ steps.deploy.outputs.site_url }}
 
     steps:
-      - name: Compute preview name and route
-        id: preview
-        run: |
-          RAW_BRANCH="${{ github.head_ref || github.ref_name }}"
-          BRANCH_SLUG=$(echo "$RAW_BRANCH" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z]+/-/g' | sed -E 's/^-+|-+$//g' | cut -c1-40)
-          if [ -z "$BRANCH_SLUG" ]; then
-            BRANCH_SLUG="${{ github.event.pull_request.number && format('pr-{0}', github.event.pull_request.number) || 'main' }}"
-          fi
-          echo "branch_slug=$BRANCH_SLUG" >> "$GITHUB_OUTPUT"
-
       - name: Checkout code
         uses: actions/checkout@v6
         with:
           lfs: true
           ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@v6
@@ -104,98 +133,156 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Inject public env for build
-        if: ${{ github.event_name == 'pull_request' }}
+      - name: Compute deployment configuration
+        id: config
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NAME: ${{ github.event.pull_request.title }}
+          NETLIFY_SITE_NAME: ${{ vars.NETLIFY_SITE_NAME }}
+          NETLIFY_SITE_ID: ${{ vars.NETLIFY_SITE_ID }}
+          SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "$NETLIFY_SITE_ID" ] || [ -z "$NETLIFY_SITE_NAME" ]; then
+            echo "::error::Missing Netlify project configuration."
+            exit 1
+          fi
+
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            ALIAS="pr-${PR_NAME}"
+            DEPLOY_URL="https://${ALIAS}--${NETLIFY_SITE_NAME}.netlify.app"
+
+            echo "alias=$ALIAS" >> "$GITHUB_OUTPUT"
+            echo "site_url=$DEPLOY_URL" >> "$GITHUB_OUTPUT"
+            echo "git_tag=$ALIAS" >> "$GITHUB_OUTPUT"
+            echo "deploy_type=preview" >> "$GITHUB_OUTPUT"
+          else
+            DEPLOY_URL="${SITE_URL:-https://${NETLIFY_SITE_NAME}.netlify.app}"
+
+            echo "site_url=$DEPLOY_URL" >> "$GITHUB_OUTPUT"
+            echo "git_tag=main" >> "$GITHUB_OUTPUT"
+            echo "deploy_type=main" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Inject public environment variables
         env:
           NEXT_PUBLIC_GA_ID: ${{ vars.NEXT_PUBLIC_GA_ID }}
-          NEXT_PUBLIC_SITE_URL: ${{ format('https://{0}-{1}.{2}.workers.dev', steps.preview.outputs.branch_slug, vars.CLOUDFLARE_WORKER_NAME, vars.CLOUDFLARE_WORKERS_SUBDOMAIN) }}
-          NEXT_PUBLIC_GIT_TAG: ${{ steps.preview.outputs.branch_slug }}
+          NEXT_PUBLIC_SITE_URL: ${{ steps.config.outputs.site_url }}
+          NEXT_PUBLIC_GIT_TAG: ${{ steps.config.outputs.git_tag }}
         run: npm run inject-env
 
-      - name: Deploy to Cloudflare (branch preview)
+      - name: Deploy to Netlify
         id: deploy
-        if: ${{ github.event_name == 'pull_request' }}
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          NEXT_PUBLIC_GIT_TAG: ${{ steps.preview.outputs.branch_slug }}
-          NEXT_PUBLIC_SITE_URL: ${{ format('https://{0}-{1}.{2}.workers.dev', steps.preview.outputs.branch_slug, vars.CLOUDFLARE_WORKER_NAME, vars.CLOUDFLARE_WORKERS_SUBDOMAIN) }}
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ vars.NETLIFY_SITE_ID }}
           NEXT_PUBLIC_GA_ID: ${{ vars.NEXT_PUBLIC_GA_ID }}
+          NEXT_PUBLIC_SITE_URL: ${{ steps.config.outputs.site_url }}
+          NEXT_PUBLIC_GIT_TAG: ${{ steps.config.outputs.git_tag }}
+          DEPLOY_ALIAS: ${{ steps.config.outputs.alias }}
+          DEPLOY_TYPE: ${{ steps.config.outputs.deploy_type }}
+          CI: "true"
         run: |
-          LOG=$(npm run upload -- --preview-alias ${{ steps.preview.outputs.branch_slug }} --tag $NEXT_PUBLIC_GIT_TAG 2>&1 | tee /dev/stderr)
-          VERSION_ID=$(echo "$LOG" | grep -oE 'Worker Version ID: [0-9a-f-]+' | awk '{print $4}')
-          PREVIEW_URL=$(echo "$LOG" | grep -oE 'Version Preview URL: https?://[^[:space:]]+' | awk '{print $4}')
-          BRANCH_PREVIEW_URL=$(echo "$LOG" | grep -oE 'Version Preview Alias URL: https?://[^[:space:]]+' | awk '{print $5}')
-          echo "version_id=$VERSION_ID" >> "$GITHUB_OUTPUT"
-          echo "preview_url=$PREVIEW_URL" >> "$GITHUB_OUTPUT"
-          echo "branch_preview_url=$BRANCH_PREVIEW_URL" >> "$GITHUB_OUTPUT"
+          set -euo pipefail
 
-      - name: Inject public env for main deploy
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
-        env:
-          NEXT_PUBLIC_GA_ID: ${{ vars.NEXT_PUBLIC_GA_ID }}
-          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_PREVIEW_SITE_URL }}
-          NEXT_PUBLIC_GIT_TAG: ${{ steps.preview.outputs.branch_slug }}
-        run: npm run inject-env
+          if [ -z "$NETLIFY_AUTH_TOKEN" ]; then
+            echo "::error::NETLIFY_AUTH_TOKEN is missing."
+            exit 1
+          fi
 
-      - name: Deploy to Cloudflare (main branch only)
-        id: deploy_preview_main
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_PREVIEW_SITE_URL }}
-          NEXT_PUBLIC_GIT_TAG: ${{ steps.preview.outputs.branch_slug }}
-          NEXT_PUBLIC_GA_ID: ${{ vars.NEXT_PUBLIC_GA_ID }}
-        run: |
-          LOG=$(npm run upload -- --tag main 2>&1 | tee /dev/stderr)
-          VERSION_ID=$(echo "$LOG" | grep -oE 'Worker Version ID: [0-9a-f-]+' | awk '{print $4}')
-          npx --yes wrangler@4 versions deploy -y "$VERSION_ID"
+          RESULT_FILE="$RUNNER_TEMP/netlify-deploy.json"
+
+          if [ "$DEPLOY_TYPE" = "preview" ]; then
+            npx --no-install netlify deploy \
+              --build \
+              --context deploy-preview \
+              --alias "$DEPLOY_ALIAS" \
+              --message "PR preview: $NEXT_PUBLIC_GIT_TAG" \
+              --json > "$RESULT_FILE"
+          else
+            npx --no-install netlify deploy \
+              --build \
+              --prod \
+              --message "Main deployment: $GITHUB_SHA" \
+              --json > "$RESULT_FILE"
+          fi
+
+          DEPLOY_ID=$(jq -er '.deploy_id' "$RESULT_FILE")
+          DEPLOY_URL=$(jq -er '.deploy_url' "$RESULT_FILE")
+          ADMIN_URL=$(jq -r '.logs // .admin_url // empty' "$RESULT_FILE")
+
+          echo "deploy_id=$DEPLOY_ID" >> "$GITHUB_OUTPUT"
+          echo "deploy_url=$DEPLOY_URL" >> "$GITHUB_OUTPUT"
+          echo "site_url=$NEXT_PUBLIC_SITE_URL" >> "$GITHUB_OUTPUT"
+          echo "admin_url=$ADMIN_URL" >> "$GITHUB_OUTPUT"
+
+          echo "Netlify deployment completed."
+          echo "Deploy ID: $DEPLOY_ID"
+          echo "Deploy URL: $DEPLOY_URL"
+          echo "Site URL: $NEXT_PUBLIC_SITE_URL"
 
       - name: Comment preview URL on PR
         if: ${{ github.event_name == 'pull_request' }}
-        uses: actions/github-script@v8
+        uses: marocchino/sticky-pull-request-comment@v3
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          script: |
-            const prNumber = context.payload.pull_request.number;
-            const owner = context.repo.owner;
-            const repo = context.repo.repo;
-            const versionId = `${{ steps.deploy.outputs.version_id }}`;
-            const branchPreviewUrl = `${{ steps.deploy.outputs.branch_preview_url }}`;
-            const previewUrl = `${{ steps.deploy.outputs.preview_url }}`;
-            const marker = '<!-- preview-url -->';
-            const body = `${marker}\n| Key | Value |\n|---|---|\n| Branch | ${{ steps.preview.outputs.branch_slug }} |\n| Cloudflare Worker Version ID | ${versionId} |\n| Branch Preview URL | ${branchPreviewUrl} |\n| Version Preview URL | ${previewUrl} |`;
+          header: netlify-preview
+          message: |
+            ## Netlify Preview Deployment
 
-            await github.rest.issues.createComment({
-              owner,
-              repo,
-              issue_number: prNumber,
-              body,
-            });
+            | Key | Value |
+            |---|---|
+            | Status | Successfully deployed |
+            | Commit | `${{ github.event.pull_request.head.sha }}` |
+            | Netlify Deploy ID | `${{ steps.deploy.outputs.deploy_id }}` |
+            | PR Preview URL | ${{ steps.deploy.outputs.site_url }} |
+            | Deployment URL | ${{ steps.deploy.outputs.deploy_url }} |
 
+            This preview will be updated automatically when new commits are pushed.
 
       - name: Update deployment status
         if: ${{ always() }}
         uses: actions/github-script@v8
+        env:
+          JOB_STATUS: ${{ job.status }}
+          SITE_URL: ${{ steps.deploy.outputs.site_url }}
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
-            const owner = context.repo.owner;
-            const repo = context.repo.repo;
+            const { owner, repo } = context.repo;
+
             const sha = context.eventName === 'pull_request'
               ? context.payload.pull_request.head.sha
               : context.sha;
-            const state = '${{ job.status }}' === 'success' ? 'success' : 'failure';
-            const branchPreviewUrl = `${{ steps.deploy.outputs.branch_preview_url }}`;
-            const previewUrl = `${{ steps.deploy.outputs.preview_url }}`;
+
+            const success = process.env.JOB_STATUS === 'success';
 
             await github.rest.repos.createCommitStatus({
               owner,
               repo,
               sha,
-              state,
+              state: success ? 'success' : 'failure',
               context: 'deploy/preview',
-              description: state === 'success' ? 'Preview deployed' : 'Preview deploy failed',
-              target_url: branchPreviewUrl || previewUrl || undefined,
+              description: success
+                ? 'Netlify deployment successful'
+                : 'Netlify deployment failed',
+              target_url: process.env.SITE_URL || undefined,
             });
+
+      - name: Write deployment summary
+        if: ${{ success() }}
+        env:
+          DEPLOY_ID: ${{ steps.deploy.outputs.deploy_id }}
+          DEPLOY_URL: ${{ steps.deploy.outputs.deploy_url }}
+          SITE_URL: ${{ steps.deploy.outputs.site_url }}
+        run: |
+          {
+            echo "## Netlify Deployment"
+            echo ""
+            echo "| Key | Value |"
+            echo "|---|---|"
+            echo "| Deploy ID | $DEPLOY_ID |"
+            echo "| Deployment URL | $DEPLOY_URL |"
+            echo "| Site URL | $SITE_URL |"
+          } >> "$GITHUB_STEP_SUMMARY"
