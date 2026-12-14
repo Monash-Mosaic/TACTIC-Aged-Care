@@ -20,10 +20,10 @@ describe("HeroSection", () => {
     }
   });
 
-  it("shows the dithered portrait instead of the placeholder", () => {
+  it("shows the ASCII portrait instead of the placeholder", () => {
     render(<HeroSection />);
 
-    expect(screen.getByRole("img", { name: hero.imageAlt })).toHaveAttribute("src", hero.imageSrc);
+    expect(screen.getByRole("img", { name: hero.imageAlt })).toBeInTheDocument();
     expect(screen.queryByRole("img", { name: "Hero image placeholder" })).not.toBeInTheDocument();
   });
 });

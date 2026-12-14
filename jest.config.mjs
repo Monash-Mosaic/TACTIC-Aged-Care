@@ -10,6 +10,9 @@ const config = {
   testMatch: ["<rootDir>/src/**/*.test.ts", "<rootDir>/src/**/*.test.tsx"],
   collectCoverageFrom: ["src/**/*.{ts,tsx}", "!src/**/*.test.{ts,tsx}", "!src/**/*.d.ts"],
   coverageReporters: ["text", "text-summary", "json-summary", "lcov"],
+  transform: {
+    "^.+\\.txt$": "<rootDir>/jest/txt-transformer.mjs",
+  },
 };
 
 export default createJestConfig(config);
