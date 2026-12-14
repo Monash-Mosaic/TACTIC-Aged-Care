@@ -10,7 +10,18 @@ const nextConfig: NextConfig = {
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },
+      // Bundle ASCII .txt files as strings at build time (no runtime fetch).
+      "*.txt": {
+        type: "text",
+      },
     },
+  },
+  webpack: (config) => {
+    config.module.rules.push({
+      test: /\.txt$/,
+      type: "asset/source",
+    });
+    return config;
   },
 };
 
