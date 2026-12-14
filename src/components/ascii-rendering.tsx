@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 
-import { getAsciiContent, isAsciiFileName, type AsciiFileName } from "@/lib/ascii";
+import { type AsciiFileName, getAsciiContent, isAsciiFileName } from "@/lib/ascii";
 
 type AsciiRenderingProps = {
   /** ASCII source file name, including the `.txt` extension (e.g. `portrait-02.txt`). */
@@ -56,10 +56,7 @@ export function AsciiRendering({
     throw new Error(`Unknown ASCII file: ${fileName}`);
   }
 
-  const content = useMemo(
-    () => preserveAsciiWidth(getAsciiContent(fileName)),
-    [fileName]
-  );
+  const content = useMemo(() => preserveAsciiWidth(getAsciiContent(fileName)), [fileName]);
   const containerRef = useRef<HTMLDivElement>(null);
   const [fontSize, setFontSize] = useState(1);
   const [ready, setReady] = useState(false);
@@ -78,10 +75,7 @@ export function AsciiRendering({
       }
 
       const fontFamily = getComputedStyle(container).fontFamily || "monospace";
-      const { width: naturalWidth, height: naturalHeight } = measureAsciiSize(
-        content,
-        fontFamily
-      );
+      const { width: naturalWidth, height: naturalHeight } = measureAsciiSize(content, fontFamily);
       if (naturalWidth <= 0 || naturalHeight <= 0) {
         return;
       }
@@ -111,10 +105,7 @@ export function AsciiRendering({
       ref={containerRef}
       role="img"
       aria-label={alt}
-      className={[
-        "relative min-h-0 min-w-0 flex-1 overflow-hidden font-mono",
-        className,
-      ]
+      className={["relative min-h-0 min-w-0 flex-1 overflow-hidden font-mono", className]
         .filter(Boolean)
         .join(" ")}
     >
