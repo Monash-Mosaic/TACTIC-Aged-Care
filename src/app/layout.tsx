@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, IBM_Plex_Serif, JetBrains_Mono, Zalando_Sans } from "next/font/google";
 
+import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { site } from "@/lib/site";
 
@@ -16,11 +17,6 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const zalandoSans = Zalando_Sans({
-  variable: "--font-zalando-sans",
-  subsets: ["latin"],
-});
-
 const ibmPlexSerif = IBM_Plex_Serif({
   variable: "--font-ibm-plex-serif",
   subsets: ["latin"],
@@ -30,6 +26,12 @@ const ibmPlexSerif = IBM_Plex_Serif({
 const jetBrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
   subsets: ["latin"],
+});
+
+const zalandoSans = Zalando_Sans({
+  variable: "--font-zalando-sans",
+  subsets: ["latin"],
+  axes: ["wdth"],
 });
 
 export const metadata: Metadata = {
@@ -44,11 +46,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${zalandoSans.variable} ${ibmPlexSerif.variable} ${jetBrainsMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${ibmPlexSerif.variable} ${jetBrainsMono.variable} ${zalandoSans.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-background font-sans text-foreground">
         <SiteHeader />
         <main className="flex-1">{children}</main>
+        <SiteFooter />
       </body>
     </html>
   );

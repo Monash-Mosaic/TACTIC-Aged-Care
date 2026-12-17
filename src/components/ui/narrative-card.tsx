@@ -15,13 +15,13 @@ export function NarrativeCard({ label, title, body, className }: NarrativeCardPr
         className
       )}
     >
-      <p className="font-jetbrains text-xs font-medium uppercase leading-4 tracking-[0.06em] text-ink">
+      <p className="font-meta text-xs font-medium uppercase leading-4 tracking-[0.06em] text-ink">
         {label}
       </p>
       <h3 className="mt-4 break-words font-serif text-[28px] font-semibold leading-9 tracking-[-0.01em] text-ink">
         {title}
       </h3>
-      <p className="mt-4 break-words font-zalando text-base font-light leading-6 tracking-normal text-muted">
+      <p className="mt-4 break-words font-body text-base font-light leading-6 tracking-normal text-muted">
         {body}
       </p>
     </article>
