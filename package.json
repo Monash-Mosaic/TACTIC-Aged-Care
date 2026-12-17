@@ -13,6 +13,7 @@
     "test": "jest",
     "test:coverage": "jest --coverage --ci",
     "dither": "node scripts/dither-images.mjs --width 600",
+    "font:ascii": "node scripts/subset-ascii-font.mjs",
     "inject-env": "node scripts/inject-public-env.mjs",
     "upload": "node scripts/inject-public-env.mjs && opennextjs-cloudflare build && wrangler versions upload"
   },
