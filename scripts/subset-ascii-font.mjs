@@ -10,14 +10,13 @@
  * Re-run after adding ASCII art with new characters; `tests/lib/ascii-font.test.ts` fails until
  * you do.
  *
- * Requires Python 3 with fontTools and brotli: `pip install fonttools brotli`.
+ * Uses `subset-font` (HarfBuzz compiled to WebAssembly), so no native tools are needed.
  * Usage: npm run font:ascii
  */
-import { execFileSync } from "node:child_process";
-import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import subsetFont from "subset-font";
 
 const SOURCE_URL = "https://github.com/google/fonts/raw/main/ofl/geistmono/GeistMono%5Bwght%5D.ttf";
 const WEIGHT = 400;
@@ -39,41 +38,28 @@ async function collectChars() {
   return [...chars].sort().join("");
 }
 
-function python(args) {
-  execFileSync("python3", ["-m", ...args], { stdio: "inherit" });
-}
-
 async function main() {
   const text = await collectChars();
+
+  const response = await fetch(SOURCE_URL);
+  if (!response.ok) throw new Error(`Download failed (${response.status}): ${SOURCE_URL}`);
+  const source = Buffer.from(await response.arrayBuffer());
+
+  const subset = await subsetFont(source, text, {
+    targetFormat: "woff2",
+    variationAxes: { wght: WEIGHT },
+    keepFeatures: [],
+    noHinting: true,
+    // HarfBuzz keeps name IDs 0-6; also keep the licence (13-14) for OFL compliance.
+    preserveNameIds: [13, 14],
+  });
+
   await mkdir(path.dirname(output), { recursive: true });
-  const work = await mkdtemp(path.join(tmpdir(), "ascii-font-"));
-  try {
-    const source = path.join(work, "source.ttf");
-    const pinned = path.join(work, "pinned.ttf");
+  await writeFile(output, subset);
 
-    const response = await fetch(SOURCE_URL);
-    if (!response.ok) throw new Error(`Download failed (${response.status}): ${SOURCE_URL}`);
-    await writeFile(source, Buffer.from(await response.arrayBuffer()));
-
-    python(["fontTools.varLib.instancer", source, `wght=${WEIGHT}`, "-o", pinned, "-q"]);
-    python([
-      "fontTools.subset",
-      pinned,
-      `--text=${text}`,
-      "--flavor=woff2",
-      `--output-file=${output}`,
-      "--layout-features=",
-      "--no-hinting",
-      "--desubroutinize",
-      // Keep copyright (0), names (1-6), and licence (13-14) for OFL compliance.
-      "--name-IDs=0,1,2,3,4,5,6,13,14",
-    ]);
-  } finally {
-    await rm(work, { recursive: true, force: true });
-  }
-
-  const size = (await readFile(output)).length;
-  console.log(`Wrote ${path.relative(root, output)} (${size} B) covering ${JSON.stringify(text)}`);
+  console.log(
+    `Wrote ${path.relative(root, output)} (${subset.length} B) covering ${JSON.stringify(text)}`
+  );
 }
 
 main().catch((error) => {
