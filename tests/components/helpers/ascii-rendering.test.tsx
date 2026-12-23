@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { AsciiRendering } from "@/components/ascii-rendering";
+import { AsciiRendering } from "@/components/helpers/ascii-rendering";
 import { getAsciiContent } from "@/lib/ascii";
 
 describe("AsciiRendering", () => {

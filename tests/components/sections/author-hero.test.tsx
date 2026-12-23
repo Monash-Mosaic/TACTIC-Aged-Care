@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 
-import { AuthorHero } from "@/components/author-hero";
+import { AuthorHero } from "@/components/sections/author-hero";
 import { about } from "@/lib/site";
 
 describe("AuthorHero", () => {

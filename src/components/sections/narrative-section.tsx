@@ -1,4 +1,4 @@
-import { NarrativeCard } from "@/components/ui/narrative-card";
+import { NarrativeCard } from "@/components/elements/narrative-card";
 import { narrative } from "@/lib/site";
 
 export function NarrativeSection() {

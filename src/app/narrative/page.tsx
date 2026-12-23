@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
-import { PageIntro } from "@/components/page-intro";
 import { NarrativeSection } from "@/components/sections/narrative-section";
+import { PageIntro } from "@/components/sections/page-intro";
 
 export const metadata: Metadata = {
   title: "TACTIC Narrative",

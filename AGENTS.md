@@ -23,7 +23,7 @@ Keep changes small, match existing patterns, and prefer reuse over new abstracti
 ## Structure
 
 - `src/app` — pages and the root layout
-- `src/components` — React components
+- `src/components` — React components (`helpers/`, `sections/`, `elements/`)
 - `src/lib` — helpers, site copy, registries
 - `src/types` — shared types
 - `tests/` — separate from source; mirrors `src/` paths (`tests/components/...`, `tests/app/...`, `tests/lib/...`)
@@ -41,7 +41,7 @@ Keep pages as route files under `src/app`. Put reusable UI in `src/components`. 
 
 - Store files in `public/ascii_files/` as `.txt`.
 - Register every new file in `src/lib/ascii.ts` (build-time import — never fetch at runtime).
-- Render only via `AsciiRendering` from `@/components/ascii-rendering`.
+- Render only via `AsciiRendering` from `@/components/helpers/ascii-rendering`.
 - Pass `fileName` with the `.txt` extension (e.g. `portrait-02.txt`) and a useful `alt`.
 - Size the parent frame; the component fits the art inside it. Do not paste ASCII into JSX.
 

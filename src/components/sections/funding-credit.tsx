@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-import { Button } from "@/components/button";
+import { Button } from "@/components/elements/button";
 import { about } from "@/lib/site";
 
 const ASSETS = "/images/about";

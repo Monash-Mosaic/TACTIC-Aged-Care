@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 
-import { Button } from "@/components/button";
+import { Button } from "@/components/elements/button";
 
 describe("Button", () => {
   it("renders a link to the given href", () => {

@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 
-import { PageIntro } from "@/components/page-intro";
+import { PageIntro } from "@/components/sections/page-intro";
 
 describe("PageIntro", () => {
   it("renders the page title", () => {
