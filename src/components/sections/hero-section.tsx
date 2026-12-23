@@ -1,14 +1,12 @@
-import Image from "next/image";
-
-import { AuthorPortrait } from "@/components/sections/author-portrait";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/elements/button";
+import { AsciiRendering } from "@/components/helpers/ascii-rendering";
 import { hero } from "@/lib/site";
 
 export function HeroSection() {
   return (
     <section className="bg-white">
-      <div className="mx-auto grid w-full max-w-[1240px] items-center gap-12 px-6 py-16 lg:grid-cols-[minmax(0,36rem)_minmax(280px,1fr)] lg:gap-x-10 lg:px-10 lg:py-20">
-        <div>
+      <div className="mx-auto grid w-full max-w-[1240px] items-center gap-12 px-6 py-16 lg:grid-cols-[minmax(0,34rem)_minmax(0,1fr)] lg:gap-x-10 lg:px-10 lg:py-20">
+        <div className="flex flex-col justify-center">
           <h1 className="text-[2rem] font-bold leading-[1.08] tracking-[-0.025em] text-ink sm:text-5xl lg:text-[3.35rem]">
             {hero.titleLines[0]}
             <br />
@@ -36,28 +34,15 @@ export function HeroSection() {
 }
 
 function HeroMedia() {
-  if (hero.imageSrc) {
-    return (
-      <div className="flex w-full flex-col items-center">
-        <AuthorPortrait src={hero.imageSrc} alt={hero.imageAlt} />
-        <Image
-          src="/images/about/line-hero.svg"
-          alt=""
-          width={611}
-          height={2}
-          className="h-[2px] w-full"
-        />
-      </div>
-    );
-  }
-
+  // Aspect close to portrait-02’s rendered monospace proportions so contain-fit
+  // fills the frame with the complete ASCII (no crop, no letterbox strip).
   return (
-    <div
-      className="ml-auto flex aspect-[5/6] w-full max-w-[520px] items-center justify-center border border-dashed border-neutral-300 bg-neutral-50"
-      role="img"
-      aria-label="Hero image placeholder"
-    >
-      <span className="text-sm tracking-wide text-neutral-400">Image placeholder</span>
+    <div className="relative aspect-[11/6] w-full overflow-hidden">
+      <AsciiRendering
+        fileName="portrait-02.txt"
+        alt={hero.imageAlt}
+        className="absolute inset-0 h-full w-full"
+      />
     </div>
   );
 }

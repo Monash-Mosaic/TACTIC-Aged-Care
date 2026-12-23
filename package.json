@@ -13,11 +13,12 @@
     "test": "jest",
     "test:coverage": "jest --coverage --ci",
     "dither": "node scripts/dither-images.mjs --width 600",
+    "font:ascii": "node scripts/subset-ascii-font.mjs",
     "inject-env": "node scripts/inject-public-env.mjs",
     "upload": "node scripts/inject-public-env.mjs && opennextjs-cloudflare build && wrangler versions upload"
   },
   "dependencies": {
-    "next": "16.5.1",
+    "next": "16.5.2",
     "react": "19.0.0",
     "react-dom": "19.0.0"
   },
@@ -36,6 +37,7 @@
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
     "sharp": "^0.35.5",
+    "subset-font": "^2.10.0",
     "tailwindcss": "^4.1.11",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "wrangler": "^4.151.3"
@@ -50,6 +52,7 @@
     "postcss": "^8.5.26",
     "sharp": "^0.35.5",
     "uuid": "^11.1.1",
-    "vite": "^7.3.7"
+    "vite": "^7.3.7",
+    "parse5": "^8.1.1"
   }
 }

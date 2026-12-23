@@ -1,7 +1,7 @@
 import Image from "next/image";
 
-import { AuthorPortrait } from "@/components/sections/author-portrait";
-import { Button } from "@/components/ui/button";
+import { AuthorPortrait } from "@/components/elements/author-portrait";
+import { Button } from "@/components/elements/button";
 import { about } from "@/lib/site";
 
 const ASSETS = "/images/about";
