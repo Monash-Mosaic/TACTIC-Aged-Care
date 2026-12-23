@@ -3,8 +3,8 @@
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 
-import { Button } from "@/components/ui/button";
-import { Logo } from "@/components/ui/logo";
+import { Button } from "@/components/button";
+import { Logo } from "@/components/logo";
 import { cn } from "@/lib/cn";
 import { mainNav, toolLink } from "@/lib/site";
 

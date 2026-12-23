@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 
-import { AuthorPortrait } from "@/components/sections/author-portrait";
+import { AuthorPortrait } from "@/components/author-portrait";
 
 describe("AuthorPortrait", () => {
   it("renders the pre-dithered portrait with its alt text", () => {

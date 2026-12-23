@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 
-import { HeroSection } from "@/components/sections/hero-section";
+import { HeroSection } from "@/components/hero-section";
 import { hero } from "@/lib/site";
 
 describe("HeroSection", () => {

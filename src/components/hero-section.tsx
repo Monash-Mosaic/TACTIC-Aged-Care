@@ -1,5 +1,5 @@
 import { AsciiRendering } from "@/components/ascii-rendering";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/button";
 import { hero } from "@/lib/site";
 
 export function HeroSection() {

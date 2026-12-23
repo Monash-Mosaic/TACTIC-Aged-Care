@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 
-import { FundingCredit } from "@/components/sections/funding-credit";
+import { FundingCredit } from "@/components/funding-credit";
 import { about } from "@/lib/site";
 
 describe("FundingCredit", () => {

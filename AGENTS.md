@@ -22,15 +22,13 @@ Keep changes small, match existing patterns, and prefer reuse over new abstracti
 
 ## Structure
 
-- `src/app` — routes and layouts only
-- `src/components/ui` — shared primitives (button, logo)
-- `src/components/layout` — header, footer, shell
-- `src/components/sections` — page sections
+- `src/app` — pages and the root layout
+- `src/components` — React components
 - `src/lib` — helpers, site copy, registries
 - `src/types` — shared types
-- `tests/` — mirror `src/` paths (`tests/components/...`, `tests/lib/...`)
+- `tests/` — separate from source; mirrors `src/` paths (`tests/components/...`, `tests/app/...`, `tests/lib/...`)
 
-Put reusable UI in `ui` or `layout`. Put page-specific blocks in `sections`. Keep pages thin: compose sections, do not inline large markup.
+Keep pages as route files under `src/app`. Put reusable UI in `src/components`. Keep pages thin: compose components, do not inline large markup.
 
 ## Components
 

@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 
-import { SiteFooter } from "@/components/layout/site-footer";
+import { SiteFooter } from "@/components/site-footer";
 import { footerNav } from "@/lib/site";
 
 describe("SiteFooter", () => {

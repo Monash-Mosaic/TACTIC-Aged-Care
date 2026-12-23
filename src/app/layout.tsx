@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, IBM_Plex_Serif, JetBrains_Mono, Zalando_Sans } from "next/font/google";
 
-import { SiteFooter } from "@/components/layout/site-footer";
-import { SiteHeader } from "@/components/layout/site-header";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
 import { asciiFont } from "@/lib/ascii-font";
 import { site } from "@/lib/site";
 

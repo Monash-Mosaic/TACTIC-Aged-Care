@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
-import { AuthorHero } from "@/components/sections/author-hero";
-import { FundingCredit } from "@/components/sections/funding-credit";
+import { AuthorHero } from "@/components/author-hero";
+import { FundingCredit } from "@/components/funding-credit";
 
 export const metadata: Metadata = {
   title: "About Us",
